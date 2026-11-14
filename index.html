@@ -297,6 +297,8 @@ input[type=text],textarea,select,input[type=number]{border-radius:8px;background
 .kf-row .kf-in,.kf-in{width:68px;max-width:68px;justify-self:start;font:12px var(--f-mono);background:var(--ink);border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:3px 5px;text-align:center}
 .kf-in:focus{border-color:var(--blue);outline:0}
 .kf-row.cutr{grid-template-columns:auto auto 1fr auto}
+/* One-line fields that can take a second line with Enter (footer source and details). */
+textarea.ln-in{min-height:0;resize:none;font-size:14px;font-weight:400;line-height:1.45;overflow:hidden}
 .kf-list{display:flex;flex-direction:column;gap:4px;margin-top:8px}
 .kf-list:empty{display:none}
 .kf-row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:5px 6px 5px 10px;border:1px solid var(--line);border-radius:8px;font-size:12px}
@@ -581,6 +583,7 @@ body,.appbar,.sec,.stagebar,.itabs,.stepnav,.rail,.btn,.seg,input,textarea,selec
     <section class="sec" data-tab="text" aria-labelledby="h-head">
       <h2 id="h-head">Headline</h2>
       <textarea id="headline" dir="rtl" placeholder="اكتب عنوان الخبر هنا" aria-label="Headline"></textarea>
+      <p class="samewarn" id="headWarn" hidden></p>
       <div class="row">
         <span class="lbl">Highlight words <span>used with “Selected words”</span></span>
         <div class="chips" id="chips"></div>
@@ -620,9 +623,9 @@ body,.appbar,.sec,.stagebar,.itabs,.stepnav,.rail,.btn,.seg,input,textarea,selec
 
     <section class="sec" data-tab="text" aria-labelledby="h-foot">
       <h2 id="h-foot">Footer</h2>
-      <div class="row"><label for="source">Source line (optional)</label><input type="text" id="source" data-k="source" dir="rtl" placeholder="شركة Alef Aeronautics"></div>
+      <div class="row"><label for="source">Source line (optional)</label><textarea class="ln-in" rows="1" id="source" data-k="source" dir="rtl" placeholder="شركة Alef Aeronautics"></textarea></div>
       <div class="two">
-        <div class="row"><label for="details">Details line</label><input type="text" id="details" data-k="details" dir="rtl"></div>
+        <div class="row"><label for="details">Details line</label><textarea class="ln-in" rows="1" id="details" data-k="details" dir="rtl"></textarea></div>
         <div class="row"><label for="handle">Handle</label><input type="text" id="handle" value="@TechTricks.ar" readonly dir="ltr" title="The handle is locked to TechTricks" style="opacity:.7;cursor:not-allowed"></div>
       </div>
       <div class="row">
@@ -9345,12 +9348,22 @@ function wrapAt(sz,paras){
   for(const toks of paras){let cur=[],w=0;for(const tk of toks){const tw=ctx.measureText(tk).width;if(cur.length&&w+sp+tw>(+S.hWidth||MAXW_DEFAULT)){lines.push(cur);cur=[tk];w=tw;}else{w+=(cur.length?sp:0)+tw;cur.push(tk);}}if(cur.length)lines.push(cur);}
   return {lines,sp};
 }
+/* Two lines at most. The Size slider is the largest size allowed: a headline that would wrap to a third line
+   is shrunk just enough to fit in two, down to MIN_HEAD_PT (smaller is hard to read on a phone). Below that the
+   headline is flagged as too long. Separately, the block never rises into the logo area, whatever the size. */
+const MAX_HEAD_LINES=2, MIN_HEAD_PT=5.5, LOGO_ZONE=250;
 function computeHeadline(avail,text){
   const key=[text,S.hWidth,S.hPt,S.headFont,S.wHead,avail,S.hl.join('|'),document.fonts.size].join('§');
   if(key===headCache) return headLayout;
   const paras=text.split('\n').map(l=>l.trim().split(/\s+/).filter(Boolean)).filter(p=>p.length);
-  let sz, r;
-  sz=S.hPt*PX_PER_PT; r=wrapAt(sz,paras);
+  const want=S.hPt*PX_PER_PT, floor=Math.min(want,MIN_HEAD_PT*PX_PER_PT), step=.125*PX_PER_PT;
+  /* Height from the top of line 1 to the bottom of the last line's highlight bar. */
+  const blockH=(sz,n)=>(n-1)*sz*LEAD+sz*1.0+sz*.36;
+  let sz=want, r=wrapAt(sz,paras);
+  while((r.lines.length>MAX_HEAD_LINES||blockH(sz,r.lines.length)>avail)&&sz-step>=floor-1e-6){sz-=step;r=wrapAt(sz,paras);}
+  const tooLong=r.lines.length>MAX_HEAD_LINES;
+  /* Logo guard beats the readability floor: never cross into the logo. */
+  while(blockH(sz,r.lines.length)>avail&&sz>20){sz-=step;r=wrapAt(sz,paras);}
   const lines=r.lines.map(toks=>{
     const m=measureLine(toks,fHead(sz)); const left=W/2-m.width/2;
     const items=toks.map((t,i)=>({t,x:left+m.rects[i].x,w:m.rects[i].w,hl:S.hl.includes(t)}));
@@ -9359,7 +9372,7 @@ function computeHeadline(avail,text){
     bars.sort((a,b)=>b.x-a.x);
     return {text:toks.join(' '),width:m.width,items,bars};
   });
-  headCache=key; headLayout={sz,lines,sp:r.sp}; return headLayout;
+  headCache=key; headLayout={sz,lines,sp:r.sp,fitted:sz<want-1e-6,tooLong,pt:sz/PX_PER_PT}; return headLayout;
 }
 
 /* ---------- Layout ---------- */
@@ -9470,7 +9483,7 @@ function drawShine(c,th,t){
   shineCtx.globalCompositeOperation='destination-in';shineCtx.drawImage(maskHalf,0,0,W,H);
   c.save();c.globalAlpha=k*.6;c.drawImage(shineCv,0,0,W,H);c.restore();
 }
-window.__ttDebug={doneBeep,footInButtons,keptToSrc:u=>keptToSrc(u),keptDur:()=>keptDur(),footBox:()=>footBox,refine:(q,a,o)=>refineCues(q,a,o),subAt:t=>subAt(t),frameAt:t=>frameAt(t),view:()=>view,sinceLogoHit:t=>sinceLogoHit(t),render:(c,t,o)=>render(c,t,o)};
+window.__ttDebug={headTooLong,head:()=>headLayout,doneBeep,footInButtons,keptToSrc:u=>keptToSrc(u),keptDur:()=>keptDur(),footBox:()=>footBox,refine:(q,a,o)=>refineCues(q,a,o),subAt:t=>subAt(t),frameAt:t=>frameAt(t),view:()=>view,sinceLogoHit:t=>sinceLogoHit(t),render:(c,t,o)=>render(c,t,o)};
 function drawGlobe(c,x,y,r,col){
   c.save();c.strokeStyle=col;c.lineWidth=3.2;
   c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke();
@@ -9478,10 +9491,25 @@ function drawGlobe(c,x,y,r,col){
   c.beginPath();c.moveTo(x-r,y);c.lineTo(x+r,y);c.stroke();
   c.restore();
 }
+let headFitKey='';
+function headFitUI(hd){
+  const k=hd?[hd.fitted,hd.tooLong,hd.pt.toFixed(2),S.hPt].join('|'):'none'; if(k===headFitKey) return; headFitKey=k;
+  const base=(+S.hPt).toFixed(2).replace(/\.?0+$/,'')+' pt';
+  $('hPtV').textContent=hd&&hd.fitted?`${base} → fitted ${hd.pt.toFixed(2).replace(/\.?0+$/,'')} pt`:base;
+  $('hPtV').title=hd&&hd.fitted?'Shrunk to keep the headline on two lines and clear of the logo':'';
+  const w=$('headWarn');
+  if(hd&&hd.tooLong){w.hidden=false;w.textContent='Too long for 2 lines, even at the smallest readable size. Shorten the headline (aim for about 45–55 characters).';}
+  else w.hidden=true;
+}
+function headTooLong(){
+  const text=(S.headline||'').trim(); if(!text) return false;
+  const L=layout(); return !!computeHeadline((L.top-46)-LOGO_ZONE,text).tooLong;
+}
+const HEAD_ASK='The headline is too long for 2 lines, so it runs onto a third line.\n\nPress Cancel to go back and shorten it, or OK to export anyway.';
 function drawHeadline(c,th,t,L,o){
   const text=S.headline.trim(); const placeholder=!text&&o.preview;
   if(!text&&!placeholder) return;
-  const avail=(L.top-46)-250;
+  const avail=(L.top-46)-LOGO_ZONE;
   const prev=S.hl; if(placeholder) S.hl=['هنا'];
   const hd=computeHeadline(avail,text||'اكتب عنوان الخبر هنا');
   if(placeholder){S.hl=prev;headCache='';}
@@ -9584,17 +9612,21 @@ function drawFooter(c,th,L){
   /* Instagram puts its like/comment/share buttons over the right ~17% of a Reel, so the right column can stop short of them. */
   const fy0=L.bottom+74, xr=(S.igSafe?870:W-64)+(+S.footDX||0), fy=fy0;
   c.save(); c.textBaseline='alphabetic';
-  const src=S.source.trim(), det=S.details.trim();
+  /* Each line can be split in two with Enter. A second source line pushes the details down so they never overlap. */
+  const lns=v=>String(v||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,2);
+  const srcL=lns(S.source), detL=lns(S.details), src=srcL.length>0, det=detL.length>0;
+  const SRC_LH=44, DET_LH=40, GAP=54;
   let x=xr, y=fy;
   /* Remember where the right column is, so it can be dragged in the preview. */
-  { let w=0; c.direction='rtl'; if(src){c.font=fFoot(Math.min(+S.wFoot+200,700),34);w=Math.max(w,c.measureText(src).width);} if(det){c.font=fFoot(+S.wFoot,32);w=Math.max(w,c.measureText(det).width);}
+  { let w=0; c.direction='rtl'; if(src){c.font=fFoot(Math.min(+S.wFoot+200,700),34);for(const l of srcL)w=Math.max(w,c.measureText(l).width);} if(det){c.font=fFoot(+S.wFoot,32);for(const l of detL)w=Math.max(w,c.measureText(l).width);}
     if(S.globe&&(src||det)) w+=46;
-    footBox=(src||det)?{x0:xr-w-14,x1:xr+14,y0:fy-44,y1:fy+(src&&det?54:0)+16}:null; }
+    const lastY=fy+(src?(srcL.length-1)*SRC_LH:0)+(src&&det?GAP:0)+(det?(detL.length-1)*DET_LH:0);
+    footBox=(src||det)?{x0:xr-w-14,x1:xr+14,y0:fy-44,y1:lastY+16}:null; }
   if(S.globe&&(src||det)){drawGlobe(c,xr-17,fy-12,16,th.detail);x=xr-46;}
   c.direction='rtl';c.textAlign='right';
   const wf=+S.wFoot;
-  if(src){c.font=fFoot(Math.min(wf+200,700),34);c.fillStyle=th.text;c.fillText(src,x,y);y+=54;}
-  if(det){c.font=fFoot(wf,32);c.fillStyle=th.detail;c.fillText(det,x,y);}
+  if(src){c.font=fFoot(Math.min(wf+200,700),34);c.fillStyle=th.text;srcL.forEach((l,i)=>c.fillText(l,x,y+i*SRC_LH));y+=(srcL.length-1)*SRC_LH+GAP;}
+  if(det){c.font=fFoot(wf,32);c.fillStyle=th.detail;detL.forEach((l,i)=>c.fillText(l,x,y+i*DET_LH));}
   const hd=BRAND.handle;
   let leftW=0;
   if(hd){c.font=fHandle(33);leftW=Math.max(leftW,c.measureText(hd).width);}
@@ -9702,7 +9734,9 @@ function drawSubs(c,th,L){
   const I=L.inner, maxW=I.w-120, rtl=isAr(q.text);
   let sz=+S.subSize, lines;
   c.save(); c.direction=rtl?'rtl':'ltr'; c.textAlign='center'; c.textBaseline='middle';
-  for(;;){c.font=fSans(500,sz); lines=wrapSub(c,q.text.replace(/\n/g,' '),maxW); if(lines.length<=2||sz<=26) break; sz-=2;}
+  /* A line break typed in the cue (Enter) is kept; long parts still wrap. */
+  const parts=q.text.split('\n').map(x=>x.trim()).filter(Boolean);
+  for(;;){c.font=fSans(500,sz); lines=parts.flatMap(pt=>wrapSub(c,pt,maxW)); if(lines.length<=2||sz<=26) break; sz-=2;}
   const lh=sz*1.42, padX=sz*.42, padY=sz*.16, blockH=lines.length*lh;
   const cx=I.x+I.w/2, y0=S.subPos==='top'?I.y+30+lh/2:I.y+I.h-30-blockH+lh/2;
   c.globalAlpha=a;
@@ -9812,11 +9846,11 @@ setInterval(()=>renderHistory(),60000);
 function syncUI(){
   document.querySelectorAll('.seg[data-k]').forEach(seg=>{const k=seg.dataset.k;seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(String(S[k])===b.dataset.v)));});
   document.querySelectorAll('input[type=checkbox][data-k]').forEach(i=>i.checked=!!S[i.dataset.k]);
-  document.querySelectorAll('input[type=text][data-k]').forEach(i=>{if(document.activeElement!==i)i.value=S[i.dataset.k];});
+  document.querySelectorAll('input[type=text][data-k],textarea[data-k]').forEach(i=>{if(document.activeElement!==i){i.value=S[i.dataset.k];if(i.classList.contains('ln-in'))i.rows=Math.min(2,String(i.value).split('\n').length);}});
   document.querySelectorAll('.tcard').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===S.theme)));
   $('headline').value!==S.headline&&document.activeElement!==$('headline')&&($('headline').value=S.headline);
   $('hWidth').value=S.hWidth; $('hWidthV').textContent=S.hWidth+' px';
-  $('hPt').value=S.hPt; $('hPtV').textContent=(+S.hPt).toFixed(2).replace(/\.?0+$/,'')+' pt';
+  $('hPt').value=S.hPt; $('hPtV').textContent=(+S.hPt).toFixed(2).replace(/\.?0+$/,'')+' pt'; headFitKey='';
   for(const k of ['strokePx','gOp','gDist','gSpread','gSize','cardStroke']) if(document.activeElement!==$(k)) $(k).value=S[k];
   $('offset').value=S.offset; $('offsetV').textContent=(S.offset>0?'+':'')+S.offset;
   $('shineInt').value=S.shineInt; $('shineIntV').textContent=Math.round(S.shineInt*100)+'%';
@@ -9838,7 +9872,11 @@ function syncUI(){
 }
 document.querySelectorAll('.seg[data-k]').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[seg.dataset.k]=b.dataset.v;headCache='';if(['logoAnim','shine','shinePlays'].includes(seg.dataset.k))restartTimeline(false);if(seg.dataset.k==='speed'){vid.playbackRate=+S.speed||1;if(vid.duration)setTrim(view.trimIn,view.trimOut,false);}syncUI();persist();}));
 document.querySelectorAll('input[type=checkbox][data-k]').forEach(i=>i.addEventListener('change',()=>{S[i.dataset.k]=i.checked;if(i.dataset.k==='hlAnim')restartTimeline(false);persist();}));
-document.querySelectorAll('input[type=text][data-k]').forEach(i=>i.addEventListener('input',()=>{S[i.dataset.k]=i.value;persist();}));
+document.querySelectorAll('input[type=text][data-k],textarea[data-k]').forEach(i=>i.addEventListener('input',()=>{
+  /* Two lines at most: Enter starts line 2; anything past that joins line 2. */
+  if(i.classList.contains('ln-in')){const parts=i.value.split('\n');if(parts.length>2){const pos=i.selectionStart;i.value=parts[0]+'\n'+parts.slice(1).join(' ');i.selectionStart=i.selectionEnd=Math.min(pos,i.value.length);}i.rows=Math.min(2,i.value.split('\n').length);}
+  S[i.dataset.k]=i.value;persist();}));
+document.querySelectorAll('textarea.ln-in').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'&&i.value.includes('\n'))e.preventDefault();}));
 $('headline').addEventListener('input',e=>{S.headline=e.target.value;headCache='';renderChips();persist();});
 const num=(id,k,f=parseFloat)=>$(id).addEventListener('input',e=>{S[k]=f(e.target.value);headCache='';syncUI();persist();});
 num('hPt','hPt');num('hWidth','hWidth',parseInt);for(const k of ['strokePx','gOp','gDist','gSpread','gSize','cardStroke']) $(k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){S[k]=v;persist();}});num('offset','offset',parseInt);num('shineInt','shineInt');num('shineSpeed','shineSpeed');num('shineDelay','shineDelay');num('subSize','subSize');num('stillDur','stillDur',parseInt);
@@ -10708,6 +10746,7 @@ const FOOT_ASK='The right footer (source and details) is under Instagram\'s like
 function exportPNG(hole){
   if(brandBlock()) return;
   if(S.exportMode!=='bg'&&footInButtons()&&!confirm(FOOT_ASK)) return;
+  if(S.exportMode!=='bg'&&headTooLong()&&!confirm(HEAD_ASK)) return;
   stillCtx.clearRect(0,0,W,H); render(stillCtx,99,{rest:true,hole:hole&&S.exportMode!=='bg',preview:false,bgOnly:S.exportMode==='bg'});
   stillCv.toBlob(b=>{if(!b)return;recordColor('png');offer(b,`techtricks-${hole?'overlay':'frame'}-${stamp()}.png`);},'image/png');
 }
@@ -10755,6 +10794,8 @@ $('recBtn').addEventListener('click',()=>{
   /* Starting an export with the footer under Instagram's buttons needs a yes first (stopping one never does). */
   if(!exporting&&!recording&&!S.exportMode.startsWith('bg')&&footInButtons()&&
      !confirm(FOOT_ASK)) return;
+  if(!exporting&&!recording&&!S.exportMode.startsWith('bg')&&headTooLong()&&
+     !confirm(HEAD_ASK)) return;
   if(NATIVE){ if(exporting){exporting.cancel=true;return;} exportNative(); return; }
   if(exporting){exporting.cancel=true;return;}
   if(recording){stopRec();return;}
@@ -11051,8 +11092,10 @@ function noteText(){if(NATIVE)return 'Exports with FFmpeg (x264, near-lossless, 
 /* ---------- Version ----------
    One number for the tool. Bump it with every change and add a line below, so the web page,
    the Windows app and screenshots always say which build they are. */
-const STUDIO_VERSION='1.24.1';
+const STUDIO_VERSION='1.25.1';
 const CHANGELOG=[
+  ['1.25.1','14 Nov 2026',['Line breaks you type with Enter now show in the preview and export for the headline, subtitles, and the footer source and details lines (2 lines each at most)','A two-line source pushes the details line down so they never overlap']],
+  ['1.25.0','14 Nov 2026',['Headline stays on 2 lines: the Size slider is now the largest size, and a longer headline is shrunk just enough to fit (shown as "fitted" next to Size)','Fixed: a large headline could run into the logo. It now never crosses into the logo area','A headline too long for 2 lines even at the smallest readable size shows a warning, and export asks you to confirm']],
   ['1.24.1','14 Nov 2026',['Phones: the top-bar buttons show icons only, so Export video fits on one line']],
   ['1.24.0','14 Nov 2026',['Windows app in Fluent Design: Mica window backdrop on Windows 11, Segoe UI Variable, Fluent buttons, fields, sliders, tabs and menus, and Fluent System Icons','The top bar is now the window\'s title bar (drag it to move the window; double-click to maximise)','Fixed: with post colors on, the selected option in some switches could be hard to read']],
   ['1.23.0','14 Nov 2026',['New Settings menu in the top bar for the app itself: Light, Dark, AMOLED (pure black) or System','Match the app to the post colors (on by default, can be turned off in Settings): the app\'s background, panels and buttons take on the post theme and accent you pick']],
@@ -11425,6 +11468,7 @@ function applyAppTint(force){
 /* ---------- Loop ---------- */
 function frame(now){
   applyAppTint(); syncTitleBar();
+  { const ht=(S.headline||'').trim(); if(ht){const L=layout(); headFitUI(computeHeadline((L.top-46)-LOGO_ZONE,ht));} else headFitUI(null); }
   const t=(now-tStart)/1000;
   if(!exporting){try{render(ctx,t,{preview:!recording,bgOnly:S.exportMode==='bg'});}catch(e){console.error(e);}}
   if(recording){
