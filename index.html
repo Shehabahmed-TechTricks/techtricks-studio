@@ -297,6 +297,25 @@ input[type=text],textarea,select,input[type=number]{border-radius:8px;background
 .kf-row .kf-in,.kf-in{width:68px;max-width:68px;justify-self:start;font:12px var(--f-mono);background:var(--ink);border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:3px 5px;text-align:center}
 .kf-in:focus{border-color:var(--blue);outline:0}
 .kf-row.cutr{grid-template-columns:auto auto 1fr auto}
+/* Profiles: locked controls */
+.is-locked{opacity:.45}
+.is-locked,.is-locked *{cursor:not-allowed!important}
+.lockbar{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;padding:9px 11px;border-radius:8px;background:var(--blue-soft);border:1px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--fg)}
+.lockbar::before{content:"";flex:none;width:15px;height:15px;margin-top:1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center/contain no-repeat}
+#profSel{width:100%}
+.autocol{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.autocol .check{margin:0}
+/* Footage quality */
+.qcard{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--raise)}
+.qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qbadge{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--fg)}
+.qbadge.good{background:rgba(60,190,120,.18);color:#3CBE78}
+.qbadge.fair{background:rgba(240,180,60,.18);color:#E9A93A}
+.qbadge.poor{background:rgba(240,90,90,.18);color:#F05A5A}
+.qmeta{margin-left:auto;font:11.5px var(--f-mono);color:var(--muted)}
+.qlist{margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.5;color:var(--fg)}
+.qlist li{margin:2px 0}.qlist li.ok{color:var(--muted)}
+.qlist:empty{display:none}
 /* One-line fields that can take a second line with Enter (footer source and details). */
 textarea.ln-in{min-height:0;resize:none;font-size:14px;font-weight:400;line-height:1.45;overflow:hidden}
 .kf-list{display:flex;flex-direction:column;gap:4px;margin-top:8px}
@@ -471,7 +490,12 @@ body,.appbar,.sec,.stagebar,.itabs,.stepnav,.rail,.btn,.seg,input,textarea,selec
     <div class="setwrap">
       <button class="btn ghost" type="button" id="appSetBtn" aria-expanded="false" aria-controls="appSet" title="App settings: appearance and colors">Settings</button>
       <div class="setpop" id="appSet" role="dialog" aria-label="App settings" hidden>
-        <h4>Appearance</h4>
+        <h4>Profile</h4>
+        <select id="profSel" aria-label="Profile"></select>
+        <p class="hint" id="profNote" style="margin:6px 0 8px"></p>
+        <div class="btns" style="margin-bottom:6px"><button class="btn" type="button" id="profNew" data-ico="plus">New profile from current</button><button class="btn ghost" type="button" id="profDel" data-ico="trash">Delete</button></div>
+        <div class="mpre-new" id="profNewRow" hidden style="margin-bottom:8px"><input type="text" id="profName" maxlength="28" placeholder="Profile name"><button class="btn primary" type="button" id="profOk">Create</button><button class="btn ghost" type="button" id="profCancel">Cancel</button></div>
+        <h4 style="margin-top:14px">Appearance</h4>
 <div class="uisw" role="group" aria-label="Interface theme"><button type="button" data-ui="light" title="Light interface" aria-label="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Light</button><button type="button" data-ui="dark" title="Dark interface" aria-label="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Dark</button><button type="button" data-ui="amoled" title="AMOLED: pure black" aria-label="AMOLED"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg>AMOLED</button><button type="button" data-ui="system" title="Follow Windows / system setting" aria-label="System"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>System</button></div>
         <label class="check"><input type="checkbox" id="appTint"> Match the app to the post colors</label>
         <p class="hint" style="margin:0">The app's background, panels and buttons take on the post theme and accent you pick, so each new color is reflected around you while you work.</p>
@@ -530,6 +554,10 @@ body,.appbar,.sec,.stagebar,.itabs,.stepnav,.rail,.btn,.seg,input,textarea,selec
       <input type="file" id="file" accept="video/*,image/*,.ttf,.otf,.woff,.woff2,.ttproj" hidden>
       <input type="file" id="projFile" accept=".ttproj,application/json" hidden>
       <div class="media-info" id="mediaInfo">No footage loaded yet.</div>
+      <div class="qcard" id="qCard" hidden>
+        <div class="qhead"><span class="qbadge" id="qBadge">Checking…</span><span class="lbl" style="margin:0">Footage quality</span><span class="qmeta" id="qMeta"></span></div>
+        <ul class="qlist" id="qList"></ul>
+      </div>
       <div class="btns projbtns">
         <button class="btn" type="button" id="saveProj" title="Save headline, footage, trim and every setting as a .ttproj file">Save project</button>
         <button class="btn" type="button" id="openProj">Open project…</button>
@@ -687,6 +715,11 @@ body,.appbar,.sec,.stagebar,.itabs,.stepnav,.rail,.btn,.seg,input,textarea,selec
       </div>
       <p class="samewarn" id="sameWarn" hidden></p>
       <div class="themes" id="themes"></div>
+      <div class="autocol">
+        <label class="check"><input type="checkbox" data-k="autoColor"> Pick a fresh color for every new post</label>
+        <button class="btn" type="button" id="freshColor" data-ico="palette" title="Switch to a core news color you haven't used recently">Fresh color</button>
+      </div>
+      <p class="hint" style="margin-top:4px">Rotates through the core news colors only (no Series or Light themes), skipping the ones in your recent posts.</p>
       <div class="row">
         <span class="lbl">Accent override</span>
         <div class="accentrow"><input type="color" id="accent" value="#1D84F5" aria-label="Accent color"><button class="btn" id="accentReset" type="button">Reset to theme accent</button></div>
@@ -9130,11 +9163,27 @@ const THEMES=[
 THEMES.forEach(t=>{for(const k in BASE) if(t[k]===undefined) t[k]=BASE[k];});
 
 /* ---------- State ---------- */
-const DEFAULTS={theme:'midnight',accent:null,headline:'',hl:[],hPt:7,hWidth:920,strokePx:4,gOp:20,gDist:3,gSpread:17,gSize:16,cardStroke:10,cardGlow:true,headFont:'serifT',wHead:'700',wWord:'900',wFoot:'400',wordFont:'serifT',hlMode:'lines',hStyle:'outline',hlAnim:true,logoGlow:true,igSafe:true,igGuide:'off',doneBeep:true,footDX:0,footDY:0,speed:'1',exportMode:'full',shinePlays:'once',recFmt:'mp4',quality:'40',
+const DEFAULTS={theme:'midnight',accent:null,autoColor:true,headline:'',hl:[],hPt:7,hWidth:920,strokePx:4,gOp:20,gDist:3,gSpread:17,gSize:16,cardStroke:10,cardGlow:true,headFont:'serifT',wHead:'700',wWord:'900',wFoot:'400',wordFont:'serifT',hlMode:'lines',hStyle:'outline',hlAnim:true,logoGlow:true,igSafe:true,igGuide:'off',doneBeep:true,footDX:0,footDY:0,speed:'1',exportMode:'full',shinePlays:'once',recFmt:'mp4',quality:'40',
  source:'',details:'التفاصيل في الكابشن',handle:'@TechTricks.ar',globe:true,markStyle:'mono',win:'full',aspect:'orig',offset:0,wordmark:true,wmStyle:'bi',
  logoAnim:'sweep',logoLoop:'0',subOn:true,subModel:'small',subEngine:'claude',subStyle:'box',subPos:'bottom',subSize:46,shine:'sweep',shineInt:.55,shineSpeed:1,shineDelay:.1,logoHit:false,ambient:true,fit:'fill',stillDur:8};
-const S=Object.assign({},DEFAULTS);
-try{const saved=JSON.parse(localStorage.getItem('tt-studio-v3')||'null'); if(saved) Object.assign(S,saved);}catch(e){}
+/* ---------- Profiles ----------
+   "TechTricks Default" is built in and locked: it is Shehab's own setup (fonts, sizes, glow, layout, motion,
+   subtitles style, footer position). With it, only the colors (theme and accent) and the post's own content can
+   change. Custom profiles (made in Settings) are free to edit and are saved per PC. */
+const PROFILE_LOCKED={"hPt": 7.5, "hWidth": 920, "strokePx": 4, "gOp": 20, "gDist": 3, "gSpread": 17, "gSize": 16, "cardStroke": 10, "cardGlow": true, "headFont": "serifT", "wHead": "700", "wWord": "900", "wFoot": "400", "wordFont": "serifT", "hlMode": "lines", "hStyle": "outline", "hlAnim": true, "logoGlow": true, "igSafe": true, "footDX": 32, "footDY": 0, "shinePlays": "logo", "globe": true, "markStyle": "mono", "win": "full", "aspect": "orig", "offset": 0, "wordmark": true, "wmStyle": "ar", "logoAnim": "outline", "logoLoop": "6", "subStyle": "outline", "subPos": "bottom", "subSize": 40, "shine": "ripple", "shineInt": 0.25, "shineSpeed": 1, "shineDelay": 0.05, "logoHit": false, "ambient": true};
+const PROFILE_FREE=new Set(["theme", "accent", "headline", "hl", "source", "details", "igGuide", "doneBeep", "exportMode", "speed", "subOn", "subModel", "subEngine", "stillDur", "fit", "recFmt", "quality", "handle", "autoColor"]);
+const PROFK='tt-profiles';
+let PROF={active:'tt-default',custom:[]};
+try{Object.assign(PROF,JSON.parse(localStorage.getItem(PROFK)||'{}'));}catch(e){}
+if(PROF.active!=='tt-default'&&!PROF.custom.find(p=>p.id===PROF.active)) PROF.active='tt-default';
+const profileLocked=()=>PROF.active==='tt-default';
+let profBypass=false;
+const _S=Object.assign({},DEFAULTS);
+try{const saved=JSON.parse(localStorage.getItem('tt-studio-v3')||'null'); if(saved) Object.assign(_S,saved);}catch(e){}
+if(profileLocked()) Object.assign(_S,PROFILE_LOCKED);
+else{const cp=PROF.custom.find(p=>p.id===PROF.active); if(cp) Object.assign(_S,cp.settings);}
+/* In the locked profile, writes to locked settings are ignored everywhere (controls, presets, project files, Reset). */
+const S=new Proxy(_S,{set(t,k,v){if(!profBypass&&profileLocked()&&Object.prototype.hasOwnProperty.call(PROFILE_LOCKED,k)&&!PROFILE_FREE.has(k))return true;t[k]=v;return true;}});
 if(!S._m13){S.markStyle='mono';S._m13=1;}
 if(!S._m111){S.wmStyle='bi';S._m111=1;}
 if(!S._m1202){S.igSafe=true;S.footDX=0;S.footDY=0;S._m1202=1;try{localStorage.setItem('tt-studio-v3',JSON.stringify(S))}catch(e){}} /* 1.20.2: footer back to its clear default spot, away from Instagram's buttons */
@@ -9144,7 +9193,9 @@ if(!THEMES.find(t=>t.id===S.theme)) S.theme='midnight';
 S.recFmt='mp4'; S.quality='40'; /* always MP4, near-lossless */
 const view={zoom:1,panX:0,panY:0,trimIn:0,trimOut:0,keys:[],subs:[],cuts:[]};
 let saveTimer=0;
-function persist(){if(window.__ttDirty)window.__ttDirty();clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem('tt-studio-v3',JSON.stringify(S))}catch(e){}},300);}
+function persist(){if(window.__ttDirty)window.__ttDirty();clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem('tt-studio-v3',JSON.stringify(S));profSaveCurrent();}catch(e){}},300);}
+function profPick(){const o={};for(const k in PROFILE_LOCKED){const v=S[k];o[k]=Array.isArray(v)?[...v]:v;}return o;}
+function profSaveCurrent(){if(profileLocked())return;const cp=PROF.custom.find(p=>p.id===PROF.active);if(cp)cp.settings=profPick();try{localStorage.setItem(PROFK,JSON.stringify(PROF));}catch(e){}}
 addEventListener('pagehide',()=>{if(saveTimer){clearTimeout(saveTimer);try{localStorage.setItem('tt-studio-v3',JSON.stringify(S))}catch(e){}}});
 
 function theme(){return resolve(THEMES.find(x=>x.id===S.theme)||THEMES[0],S.accent);}
@@ -9483,7 +9534,7 @@ function drawShine(c,th,t){
   shineCtx.globalCompositeOperation='destination-in';shineCtx.drawImage(maskHalf,0,0,W,H);
   c.save();c.globalAlpha=k*.6;c.drawImage(shineCv,0,0,W,H);c.restore();
 }
-window.__ttDebug={headTooLong,head:()=>headLayout,doneBeep,footInButtons,keptToSrc:u=>keptToSrc(u),keptDur:()=>keptDur(),footBox:()=>footBox,refine:(q,a,o)=>refineCues(q,a,o),subAt:t=>subAt(t),frameAt:t=>frameAt(t),view:()=>view,sinceLogoHit:t=>sinceLogoHit(t),render:(c,t,o)=>render(c,t,o)};
+window.__ttDebug={profSwitch,profileLocked,S,qaAssess,pickFreshColor,headTooLong,head:()=>headLayout,doneBeep,footInButtons,keptToSrc:u=>keptToSrc(u),keptDur:()=>keptDur(),footBox:()=>footBox,refine:(q,a,o)=>refineCues(q,a,o),subAt:t=>subAt(t),frameAt:t=>frameAt(t),view:()=>view,sinceLogoHit:t=>sinceLogoHit(t),render:(c,t,o)=>render(c,t,o)};
 function drawGlobe(c,x,y,r,col){
   c.save();c.strokeStyle=col;c.lineWidth=3.2;
   c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke();
@@ -9844,6 +9895,7 @@ setInterval(()=>renderHistory(),60000);
 
 /* ---------- UI binding ---------- */
 function syncUI(){
+  queueMicrotask(markLocks);
   document.querySelectorAll('.seg[data-k]').forEach(seg=>{const k=seg.dataset.k;seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(String(S[k])===b.dataset.v)));});
   document.querySelectorAll('input[type=checkbox][data-k]').forEach(i=>i.checked=!!S[i.dataset.k]);
   document.querySelectorAll('input[type=text][data-k],textarea[data-k]').forEach(i=>{if(document.activeElement!==i){i.value=S[i.dataset.k];if(i.classList.contains('ln-in'))i.rows=Math.min(2,String(i.value).split('\n').length);}});
@@ -9973,6 +10025,8 @@ function loadVideo(f,fromPath){
     media=vid;mediaKind='video';view.zoom=1;view.panX=0;view.panY=0;view.keys=[];view.subs=[];view.cuts=[];cutPending=null;$('reframeRow').hidden=false;$('cutRow').hidden=false;
     S.speed='1'; vid.playbackRate=1; setTrim(0,vid.duration); $('trimRow').hidden=false; $('speedRow').hidden=false;
     const pr=takeRestore(f.name); if(pr){S.speed=pr.speed||'1';vid.playbackRate=+S.speed||1;if(pr.view)Object.assign(view,pr.view);setTrim(pr.trim[0],pr.trim[1]);}
+    else if(S.autoColor) applyFreshColor();
+    qaReset(); setTimeout(qaAnalyze,700);
     projMedia({name:f.name,path:fromPath||(nativeInfo&&nativeInfo.path)||null,kind:'video'},pr);
     kfUI(); subUI(); cutUI();
     $('mediaInfo').textContent=`${f.name} · ${vid.videoWidth}×${vid.videoHeight} · ${fmt(vid.duration)}`;
@@ -9983,7 +10037,7 @@ function loadVideo(f,fromPath){
   if(NATIVE){
     try{
       const fp=fromPath||NATIVE.pathForFile(f);
-      if(fp){ nativeInfo={path:fp,probe:null}; NATIVE.probe(fp).then(pr=>{if(nativeInfo&&nativeInfo.path===fp)nativeInfo.probe=pr;}); }
+      if(fp){ nativeInfo={path:fp,probe:null}; NATIVE.probe(fp).then(pr=>{if(nativeInfo&&nativeInfo.path===fp){nativeInfo.probe=pr;qaKey='';}}); }
     }catch(e){}
   }
   vid.onerror=async()=>{
@@ -10001,6 +10055,7 @@ function loadImage(f,fromPath){
   let ip=fromPath||null; if(!ip&&NATIVE){try{ip=NATIVE.pathForFile(f)||null;}catch(e){}}
   im.onload=()=>{img=im;media=im;mediaKind='image';vid.pause();view.zoom=1;view.panX=0;view.panY=0;view.keys=[];view.cuts=[];$('reframeRow').hidden=true;$('cutRow').hidden=true;$('trimRow').hidden=true;$('speedRow').hidden=true;
     const pr=takeRestore(f.name); if(pr&&pr.view)Object.assign(view,pr.view); projMedia({name:f.name,path:ip,kind:'image'},pr);
+    if(!pr&&S.autoColor) applyFreshColor(); qaReset(); setTimeout(qaAnalyze,300);
     $('mediaInfo').textContent=`${f.name} · ${im.naturalWidth}×${im.naturalHeight} · still image`;['playBtn','muteBtn','scrub','back5','fwd5'].forEach(id=>$(id).disabled=true);syncUI();};
   im.onerror=()=>toast(`Couldn't open ${f.name}.`); im.src=u;
 }
@@ -10400,6 +10455,181 @@ $('scrubWrap').addEventListener('pointerdown',e=>{
   tlStart(e,el,'scrub',lo+clamp((e.clientX-r.left)/r.width)*(hi-lo));
 });
 for(const id of ['trimBar','scrubWrap']){$(id).addEventListener('pointermove',tlMove);$(id).addEventListener('pointerup',tlEnd);$(id).addEventListener('pointercancel',tlEnd);}
+
+/* ---------- Profiles UI and control locks ---------- */
+const LOCK_EXTRA=['#mpreDefault','#mpreSave','#mpreList button','#fontlist button','#fontlist input','#fontlist select'];
+function lockKeysOf(el){
+  const ks=[]; if(el.dataset.k) ks.push(el.dataset.k); if(el.dataset.reset) ks.push(...el.dataset.reset.split(','));
+  if(el.id&&Object.prototype.hasOwnProperty.call(PROFILE_LOCKED,el.id)) ks.push(el.id);
+  return ks.filter(k=>Object.prototype.hasOwnProperty.call(PROFILE_LOCKED,k)&&!PROFILE_FREE.has(k));
+}
+function markLocks(){
+  const on=profileLocked();
+  document.querySelectorAll('[data-plock]').forEach(el=>{el.disabled=false;el.removeAttribute('data-plock');});
+  document.querySelectorAll('.is-locked').forEach(el=>el.classList.remove('is-locked'));
+  document.querySelectorAll('.lockbar').forEach(el=>el.hidden=!on);
+  if(!on) return;
+  const lockEl=el=>{if(!el.disabled){el.disabled=true;el.setAttribute('data-plock','1');}};
+  document.querySelectorAll('section.sec [data-k],section.sec input[id],section.sec select[id],section.sec [data-reset]').forEach(el=>{
+    if(!lockKeysOf(el).length) return;
+    if(el.classList.contains('seg')) el.querySelectorAll('button').forEach(lockEl); else lockEl(el);
+    const row=el.closest('.row,.check,.seg')||el; row.classList.add('is-locked');
+  });
+  LOCK_EXTRA.forEach(q=>document.querySelectorAll(q).forEach(el=>{lockEl(el);(el.closest('.row')||el).classList.add('is-locked');}));
+  const mp=$('mpreList'); if(mp) mp.closest('.mpre')?.classList.add('is-locked');
+}
+(function(){
+  /* A short notice at the top of each tab that has locked settings. */
+  for(const tab of ['text','subs','look','motion']){
+    const sec=document.querySelector(`section.sec[data-tab="${tab}"]`); if(!sec) continue;
+    const p=document.createElement('p'); p.className='lockbar'; p.hidden=true;
+    p.textContent=tab==='look'?'TechTricks Default profile: colors can change, everything else here is locked.':'TechTricks Default profile: these settings are locked so every post matches. Make your own profile in Settings to change them.';
+    const h=sec.querySelector('h2'); h?h.after(p):sec.prepend(p);
+  }
+})();
+function profUI(){
+  const sel=$('profSel'); sel.innerHTML='';
+  const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o);};
+  add('tt-default','TechTricks Default (locked)'); PROF.custom.forEach(p=>add(p.id,p.name));
+  sel.value=PROF.active; $('profDel').disabled=profileLocked();
+  $('profNote').textContent=profileLocked()?'Shehab\'s setup. Only colors and the post itself can change.':'Your own profile. Changes save to it automatically.';
+  markLocks();
+}
+function profSwitch(id){
+  if(!profileLocked()) profSaveCurrent();
+  PROF.active=id; try{localStorage.setItem(PROFK,JSON.stringify(PROF));}catch(e){}
+  profBypass=true;
+  if(id==='tt-default') Object.assign(S,PROFILE_LOCKED);
+  else{const cp=PROF.custom.find(p=>p.id===id); if(cp) Object.assign(S,cp.settings);}
+  profBypass=false;
+  headCache=''; syncUI(); restartTimeline(false); persist(); profUI();
+  toast(id==='tt-default'?'TechTricks Default profile: locked settings, colors only.':'Profile: '+(PROF.custom.find(p=>p.id===id)||{}).name);
+}
+$('profSel').addEventListener('change',e=>profSwitch(e.target.value));
+$('profNew').addEventListener('click',()=>{$('profNewRow').hidden=false;$('profName').value='';$('profName').focus();});
+$('profCancel').addEventListener('click',()=>{$('profNewRow').hidden=true;});
+const profCreate=()=>{
+  const name=$('profName').value.trim(); if(!name){$('profName').focus();return;}
+  const p={id:'p'+Date.now().toString(36),name,settings:profPick()}; PROF.custom.push(p);
+  $('profNewRow').hidden=true; profSwitch(p.id);
+};
+$('profOk').addEventListener('click',profCreate);
+$('profName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();profCreate();}});
+$('profDel').addEventListener('click',()=>{
+  if(profileLocked()) return; const cp=PROF.custom.find(p=>p.id===PROF.active); if(!cp) return;
+  if(!confirm(`Delete the profile "${cp.name}"? This can't be undone.`)) return;
+  PROF.custom=PROF.custom.filter(p=>p!==cp); profSwitch('tt-default');
+});
+
+/* ---------- Fresh color: rotate the core news colors ----------
+   Core = themes without a group (no Series, no Light). Picks the one used longest ago (or never) in this PC's
+   recent posts, never the current one. */
+const CORE_THEMES=THEMES.filter(t=>t.group==='Core').map(t=>t.id);
+function pickFreshColor(){
+  const last=id=>{const i=colorHist.findIndex(e=>e.theme===id);return i<0?Infinity:i;};
+  const cand=CORE_THEMES.filter(id=>id!==S.theme);
+  const best=Math.max(...cand.map(last)); const pool=cand.filter(id=>last(id)===best);
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function applyFreshColor(why){
+  const id=pickFreshColor(); if(!id) return;
+  S.theme=id; S.accent=null; headCache=''; syncUI(); persist();
+  const t=THEMES.find(x=>x.id===id), n=colorHist.findIndex(e=>e.theme===id);
+  toast(`Color: ${t.name}${n<0?' (not used in your recent posts)':` (last used ${n+1} posts ago)`}`);
+}
+$('freshColor').addEventListener('click',()=>applyFreshColor());
+setTimeout(profUI,0);
+
+/* ---------- Footage quality check ----------
+   Looks at what the viewer will actually see: how much the footage is enlarged to fill the window (including the
+   largest reframe zoom), how compressed it is, its frame rate, whether it looks soft (upscaled from a lower
+   resolution: measured on 3 frames), and whether black bars are baked into the picture. */
+const QA={id:0,soft:null,bars:null,probe:null};
+function qaReset(){QA.id++;QA.soft=null;QA.bars=null;QA.probe=null;qaKey='';$('qCard').hidden=true;}
+function qaMeasure(src,mw,mh){
+  const cw=Math.min(mw,480)&~1, ch=Math.min(mh,480)&~1; if(cw<8||ch<8) return null;
+  const c=document.createElement('canvas'); c.width=cw; c.height=ch; const g=c.getContext('2d',{willReadFrequently:true});
+  g.drawImage(src,(mw-cw)/2,(mh-ch)/2,cw,ch,0,0,cw,ch);
+  const d=g.getImageData(0,0,cw,ch).data, Y=new Float32Array(cw*ch);
+  for(let i=0;i<cw*ch;i++) Y[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+  const E=(a,w,h)=>{let s=0,n=0;for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,L=4*a[i]-a[i-1]-a[i+1]-a[i-w]-a[i+w];s+=L*L;n++;}return n?s/n:0;};
+  const hw=cw/2,hh=ch/2,H=new Float32Array(hw*hh);
+  for(let y=0;y<hh;y++)for(let x=0;x<hw;x++){const i=2*y*cw+2*x;H[y*hw+x]=(Y[i]+Y[i+1]+Y[i+cw]+Y[i+cw+1])/4;}
+  const e1=E(Y,cw,ch), e2=E(H,hw,hh);
+  /* Black bars: full rows / columns of near-black at the edges of the whole frame. */
+  const f=document.createElement('canvas'); const fw=160, fh=Math.max(2,Math.round(160*mh/mw)); f.width=fw; f.height=fh;
+  const fg=f.getContext('2d',{willReadFrequently:true}); fg.drawImage(src,0,0,fw,fh); const fd=fg.getImageData(0,0,fw,fh).data;
+  const dark=(x,y)=>{const i=(y*fw+x)*4;return d&&(fd[i]+fd[i+1]+fd[i+2])<60;};
+  const rowDark=y=>{for(let x=0;x<fw;x+=2)if(!dark(x,y))return false;return true;};
+  const colDark=x=>{for(let y=0;y<fh;y+=2)if(!dark(x,y))return false;return true;};
+  let t=0;while(t<fh/3&&rowDark(t))t++; let b=0;while(b<fh/3&&rowDark(fh-1-b))b++;
+  let l=0;while(l<fw/3&&colDark(l))l++; let r=0;while(r<fw/3&&colDark(fw-1-r))r++;
+  return {ratio:e2>20?e1/e2:null,top:t/fh,bot:b/fh,left:l/fw,right:r/fw};
+}
+async function qaAnalyze(){
+  const id=++QA.id; QA.soft=null; QA.bars=null; qaKey='';
+  const [mw,mh]=mediaSize(); if(!mw) return;
+  const res=[];
+  try{
+    if(mediaKind==='image'){ const m=qaMeasure(img,mw,mh); if(m) res.push(m); }
+    else if(mediaKind==='video'&&vid.currentSrc){
+      const v=document.createElement('video'); v.muted=true; v.preload='auto'; v.src=vid.currentSrc;
+      await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;setTimeout(no,8000);});
+      const a=view.trimIn||0, z=view.trimOut||v.duration||0;
+      for(const fr of [.2,.5,.8]){
+        if(id!==QA.id) return;
+        await new Promise(ok=>{v.onseeked=ok;v.currentTime=a+(z-a)*fr;setTimeout(ok,3000);});
+        const m=qaMeasure(v,mw,mh); if(m) res.push(m);
+      }
+      v.removeAttribute('src'); v.load();
+    }
+  }catch(e){}
+  if(id!==QA.id) return;
+  const rs=res.map(m=>m.ratio).filter(x=>x!=null).sort((p,q)=>p-q);
+  QA.soft=rs.length?rs[Math.floor(rs.length/2)]:null;
+  const minOf=k=>res.length?Math.min(...res.map(m=>m[k])):0;
+  QA.bars={top:minOf('top'),bot:minOf('bot'),left:minOf('left'),right:minOf('right')};
+  qaKey=''; qaUpdate(true);
+}
+let qaKey='';
+function qaAssess(){
+  const [mw,mh]=mediaSize(); if(!mw) return null;
+  const L=layout(), I=L.inner, zMax=Math.max(view.zoom||1,...(view.keys||[]).map(k=>k.zoom||1));
+  const up=Math.max(I.w/mw,I.h/mh)*zMax;
+  const items=[]; let lvl=0; const bad=(n,msg)=>{lvl=Math.max(lvl,n);items.push({n,msg});};
+  const pr=nativeInfo&&nativeInfo.probe&&nativeInfo.probe.ok?nativeInfo.probe:null;
+  const fps=pr?pr.fps:null;
+  if(Math.min(mw,mh)<480) bad(2,`Very low resolution (${mw}×${mh}). It will look blurry on phones. Look for a higher-quality copy.`);
+  if(up>1.6) bad(2,`Enlarged ${up.toFixed(1)}× to fill the window${zMax>1.01?' (including your reframe zoom)':''}, so it will look soft. Use a higher-resolution copy${zMax>1.01?' or zoom in less':''}.`);
+  else if(up>1.15) bad(1,`Enlarged ${up.toFixed(1)}× to fill the window${zMax>1.01?' (including your reframe zoom)':''}. Acceptable, but not crisp.`);
+  if(mediaKind==='video'){
+    const dur=vid.duration||0; let br=pr&&pr.bitrate?pr.bitrate:(mediaFile&&dur?mediaFile.size*8/dur:0);
+    if(br){
+      const codec=(pr&&pr.codec)||'h264', f=fps||30, bpp=br/(mw*mh*f);
+      const lim={h264:.02,hevc:.012,vp9:.012,av1:.008}[codec]||.02;
+      if(bpp<lim) bad(2,`Heavily compressed (${(br/1e6).toFixed(1)} Mbps for ${mw}×${mh}). Expect blocky details, especially in motion.`);
+    }
+    if(fps&&fps<23) bad(1,`Low frame rate (${Math.round(fps)} fps). Motion will look choppy.`);
+  }
+  if(QA.soft!=null&&QA.soft<.2) bad(1,'Looks soft, as if it was upscaled from a lower resolution. A sharper source would look better.');
+  const B=QA.bars; if(B){
+    const tb=B.top>.04&&B.bot>.04, lr=B.left>.04&&B.right>.04;
+    if(tb||lr) bad(1,`Black bars are built into the video (${tb?'top and bottom':'left and right'}). Zoom in under Reframe to hide them.`);
+  }
+  const meta=[`${mw}×${mh}`]; if(fps) meta.push(Math.round(fps)+' fps');
+  if(mediaKind==='video'){const dur=vid.duration||0;const br=pr&&pr.bitrate?pr.bitrate:(mediaFile&&dur?mediaFile.size*8/dur:0);if(br)meta.push((br/1e6).toFixed(1)+' Mbps');}
+  return {lvl,items,meta:meta.join(' · '),pending:QA.soft==null&&QA.bars==null};
+}
+function qaUpdate(fromAnalysis){
+  if(!media){ $('qCard').hidden=true; return; }
+  const a=qaAssess(); if(!a) return;
+  const key=a.lvl+'|'+a.items.map(i=>i.msg).join('|')+'|'+a.meta+'|'+a.pending; if(key===qaKey) return; qaKey=key;
+  $('qCard').hidden=false;
+  const b=$('qBadge'); b.className='qbadge '+(['good','fair','poor'][a.lvl]); b.textContent=a.pending&&!a.lvl?'Checking…':['Good','Fair','Poor'][a.lvl];
+  $('qMeta').textContent=a.meta;
+  $('qList').innerHTML=a.items.length?a.items.map(i=>`<li>${i.msg.replace(/</g,'&lt;')}</li>`).join(''):(a.pending?'':'<li class="ok">Sharp enough for the frame. No issues found.</li>');
+  if(fromAnalysis&&a.lvl===2) toast('Footage quality looks poor. See the Footage step for why.');
+}
 /* Back / forward 5 seconds. Landing inside a cut part skips past it in the direction of travel. */
 
 /* ---------- Icons ----------
@@ -11092,8 +11322,9 @@ function noteText(){if(NATIVE)return 'Exports with FFmpeg (x264, near-lossless, 
 /* ---------- Version ----------
    One number for the tool. Bump it with every change and add a line below, so the web page,
    the Windows app and screenshots always say which build they are. */
-const STUDIO_VERSION='1.25.1';
+const STUDIO_VERSION='1.26.0';
 const CHANGELOG=[
+  ['1.26.0','24 Nov 2026',['Profiles (in Settings). The built-in TechTricks Default profile is Shehab\'s setup and is locked: only the colors and the post itself can change. Custom profiles can be made from the current settings','Fresh color: each new post gets a core news color (no Series or Light themes) that wasn\'t used recently. Can be turned off under Look, or pressed any time','Footage quality check in the Footage step: warns about low resolution, too much enlarging, heavy compression, low frame rate, soft (upscaled) footage and built-in black bars']],
   ['1.25.1','14 Nov 2026',['Line breaks you type with Enter now show in the preview and export for the headline, subtitles, and the footer source and details lines (2 lines each at most)','A two-line source pushes the details line down so they never overlap']],
   ['1.25.0','14 Nov 2026',['Headline stays on 2 lines: the Size slider is now the largest size, and a longer headline is shrunk just enough to fit (shown as "fitted" next to Size)','Fixed: a large headline could run into the logo. It now never crosses into the logo area','A headline too long for 2 lines even at the smallest readable size shows a warning, and export asks you to confirm']],
   ['1.24.1','14 Nov 2026',['Phones: the top-bar buttons show icons only, so Export video fits on one line']],
@@ -11467,7 +11698,7 @@ function applyAppTint(force){
 
 /* ---------- Loop ---------- */
 function frame(now){
-  applyAppTint(); syncTitleBar();
+  applyAppTint(); syncTitleBar(); if(media) qaUpdate(false);
   { const ht=(S.headline||'').trim(); if(ht){const L=layout(); headFitUI(computeHeadline((L.top-46)-LOGO_ZONE,ht));} else headFitUI(null); }
   const t=(now-tStart)/1000;
   if(!exporting){try{render(ctx,t,{preview:!recording,bgOnly:S.exportMode==='bg'});}catch(e){console.error(e);}}
