@@ -11955,8 +11955,10 @@ function noteText(){if(NATIVE)return 'Exports with FFmpeg: on the NVIDIA graphic
 /* ---------- Version ----------
    One number for the tool. Bump it with every change and add a line below, so the web page,
    the Windows app and screenshots always say which build they are. */
-const STUDIO_VERSION='2.0.0';
+const STUDIO_VERSION='2.0.2';
 const CHANGELOG=[
+  ['2.0.2','29 Dec 2026',["New app icon: the TechTricks logo in white on a bright blue tile, easier to spot on the taskbar"]],
+  ['2.0.1','29 Dec 2026',["The background around the preview now changes the moment you pick a new color, with no delay"]],
   ['2.0.0','29 Dec 2026',["A new look: frosted glass panels, solid menus that stay readable, a calmer layout and a new app icon (the same logo in glowing blue). Settings → Appearance can turn the Glass look off and set how solid the panels are", "The studio takes on your post: the selected color's background and glows fill the window around the preview, with a soft glow of your footage gathered around it. Background glow in Settings sets how strong it is", "The preview grows to the largest size that fits the window", "While exporting, the preview shows the TechTricks pattern catching a sweeping light, with the percentage and time left", "The top bar shows the project title and whether it's saved. Settings is the gear icon, and Reset all moved into Settings", "A loaded clip shows as a compact card with a Replace button", "Follow a subject: in Footage, press Pick subject and click the person or thing in the preview. The footage moves to keep it in the middle for the whole clip", "Arrange the studio your way: drag the tabs into any order, drag a section by its handle, and put the controls on the left or right. Reset layout restores the original", "On a TechTricks profile, locked settings are hidden instead of greyed out, and the Motion tab is hidden because everything in it is locked. A note offers Make my own profile", "Download links without https:// (youtu.be/…, www.tiktok.com/…) now work"]],
   ['1.33.1','29 Dec 2026',['Downloader: Best now gets the highest resolution the site offers. Instagram reels whose 1080p copy is only in VP9 used to come down at 720p; they now download in 1080p and are converted to H.264 for editing']],
   ['1.33.0','12 Dec 2026',['Replace footage: swap the video or image in an open project and keep the headline, footer, colors and settings. Use the Replace footage button under the clip info, or drop a new clip and choose Replace','Replacing footage never changes the color, even with Fresh color on']],
@@ -12766,6 +12768,8 @@ function frame(now){
   new ResizeObserver(()=>requestAnimationFrame(paint)).observe(wrap);
   addEventListener('resize',()=>requestAnimationFrame(paint));
   setInterval(paint,400); paint();
+  /* Repaint in the same frame the color changes, instead of waiting for the next check. */
+  let tk=''; const watch=()=>{const k=S.theme+'|'+(S.accent||''); if(k!==tk){tk=k;paint();} requestAnimationFrame(watch);}; requestAnimationFrame(watch);
 })();
 
 syncUI(); drawThemeCards(); renderFontList();
