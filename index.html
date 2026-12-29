@@ -906,6 +906,61 @@ body,.appbar,.sec,.stagebar,.itabs,.stepnav,.rail,.btn,.seg,input,textarea,selec
 :root .setpop,:root .pdlg{background:linear-gradient(color-mix(in srgb,var(--panel) 92%,transparent),color-mix(in srgb,var(--panel) 92%,transparent)),#0C1120!important}
 :root[data-ui=light] .setpop,:root[data-ui=light] .pdlg{background:linear-gradient(color-mix(in srgb,var(--panel) 92%,transparent),color-mix(in srgb,var(--panel) 92%,transparent)),#F5F7FB!important}
 :root[data-ui=amoled] .setpop,:root[data-ui=amoled] .pdlg{background:linear-gradient(color-mix(in srgb,var(--panel) 92%,transparent),color-mix(in srgb,var(--panel) 92%,transparent)),#000!important}
+
+/* ===== Controls in the new iOS style =====
+   At rest: a bright white pill. While held: the pill swells into clear glass, with a bright rim and the color
+   underneath showing through it. The same recipe on switches, sliders, the seek bar and the sliding switches. */
+:root{--glass-rim:inset 0 0 0 .5px rgba(255,255,255,.35),inset 0 6px 8px -5px rgba(255,255,255,.55),inset 0 -6px 8px -4px rgba(0,0,0,.3),0 8px 18px -6px rgba(0,0,0,.5)}
+/* Switches: wider track, a wide white pill */
+:root .check input[type=checkbox]{width:58px;height:26px;transition:background .25s ease}
+:root .check input[type=checkbox]::before{left:2px;top:2px;width:36px;height:22px;background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.06);
+  transition:transform .38s cubic-bezier(.3,1.4,.45,1),background .2s,box-shadow .2s,-webkit-backdrop-filter .2s,backdrop-filter .2s}
+:root .check input[type=checkbox]:checked::before{transform:translateX(18px)}
+:root .check input[type=checkbox]:active::before,:root .check input[type=checkbox].held::before{transform:scale(1.5);
+  background:rgba(255,255,255,.1);box-shadow:var(--glass-rim);-webkit-backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.15);backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.15)}
+:root .check input[type=checkbox]:checked:active::before,:root .check input[type=checkbox]:checked.held::before{transform:translateX(18px) scale(1.5)}
+:root .check input[type=checkbox]:checked{background:var(--blue)}
+/* Sliders and the seek bar: same wide white pill, clear glass while dragging */
+:root input[type=range]::-webkit-slider-thumb{width:34px;height:20px;margin-top:-7px;background:#fff;
+  transition:transform .28s cubic-bezier(.3,1.4,.45,1),background .18s,box-shadow .18s}
+:root input[type=range]:active::-webkit-slider-thumb{transform:scale(1.45);background:rgba(255,255,255,.12);box-shadow:var(--glass-rim)}
+:root .stagebar.scrubbing #scrub::-webkit-slider-thumb{transform:scale(1.45);background:rgba(255,255,255,.12);box-shadow:var(--glass-rim)}
+/* The sliding switches' thumb while held */
+:root:not([data-glass=off]) .seg.sliding .seg-thumb{background:rgba(255,255,255,.1);box-shadow:var(--glass-rim);
+  -webkit-backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.2);backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.2)}
+/* Buttons give a little as you press them */
+:root .btn{transition:transform .2s cubic-bezier(.3,1.4,.45,1),background .18s,box-shadow .18s}
+:root .btn:active:not(:disabled){transform:scale(.96)}
+
+/* ===== Colour: the tab icons take the post's accent color ===== */
+:root .itabs [role=tab] span[data-ico]::before{background:color-mix(in srgb,var(--th-a,#1D84F5) 80%,#fff);opacity:.75;transition:opacity .2s,filter .2s}
+:root .itabs [role=tab]:hover span[data-ico]::before{opacity:1}
+:root .itabs [role=tab][aria-selected=true] span[data-ico]::before{opacity:1;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--th-a,#1D84F5) 70%,transparent))}
+:root[data-ui=light] .itabs [role=tab] span[data-ico]::before{background:color-mix(in srgb,var(--th-a,#1D84F5) 85%,#000)}
+:root input[type=range]:focus{outline:none}
+
+/* Held switch: clear glass with a soft edge (no hard white ring), and it stays glass the whole time you drag. */
+:root .check input[type=checkbox].held::before,:root .check input[type=checkbox]:active::before{
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35),inset 0 6px 8px -5px rgba(255,255,255,.55),inset 0 -6px 8px -4px rgba(0,0,0,.3),0 8px 18px -6px rgba(0,0,0,.5)!important}
+:root .check input[type=checkbox].held.dragging::before{transform:translateX(var(--kx,0px)) scale(1.5)!important;transition:transform .06s linear,background .2s,box-shadow .2s}
+:root .check input[type=checkbox].over-on{background:var(--blue)!important}
+:root .check input[type=checkbox].over-off{background:rgba(120,125,140,.36)!important}
+:root .check input[type=checkbox]{touch-action:none}
+
+/* Tab icons: grey until selected; the selected one lights up in the post's accent color with a glow. */
+:root .itabs [role=tab] span[data-ico]::before{background:currentColor!important;opacity:1;filter:none}
+:root .itabs [role=tab][aria-selected=true] span[data-ico]::before{background:color-mix(in srgb,var(--th-a,#1D84F5) 82%,#fff)!important;
+  filter:drop-shadow(0 0 5px color-mix(in srgb,var(--th-a,#1D84F5) 90%,transparent)) drop-shadow(0 0 12px color-mix(in srgb,var(--th-a,#1D84F5) 55%,transparent))}
+:root[data-ui=light] .itabs [role=tab][aria-selected=true] span[data-ico]::before{background:color-mix(in srgb,var(--th-a,#1D84F5) 85%,#000)!important}
+:root input[type=range]:focus,:root input[type=range]:focus-visible{outline:none!important}
+:root input[type=range]:focus{box-shadow:none!important}
+
+/* Locked font sizes: shown as a label and its value, without the slider. */
+.row.plock-info{display:flex;align-items:center;justify-content:space-between;opacity:1!important}
+.row.plock-info input[type=range],.row.plock-info .rs{display:none!important}
+.row.plock-info .lbl{width:100%;margin:0}
+.row.plock-info .lv b{color:var(--fg)}
 </style>
 
 <header class="appbar">
@@ -1060,7 +1115,7 @@ body,.appbar,.sec,.stagebar,.itabs,.stepnav,.rail,.btn,.seg,input,textarea,selec
         <span class="lbl">Highlight words <span>used with “Selected words”</span></span>
         <div class="chips" id="chips"></div>
       </div>
-      <div class="row"><span class="lbl">Size <span class="lv"><b id="hPtV">7 pt</b><button class="rs" type="button" data-reset="hPt">Reset</button></span></span><input type="range" id="hPt" min="4" max="12" step="0.25" value="7"></div>
+      <div class="row"><span class="lbl">Headline size <span class="lv"><b id="hPtV">7 pt</b><button class="rs" type="button" data-reset="hPt">Reset</button></span></span><input type="range" id="hPt" min="4" max="12" step="0.25" value="7"></div>
       <div class="row"><span class="lbl">Line width <span class="lv"><b id="hWidthV">920 px</b><button class="rs" type="button" data-reset="hWidth">Reset</button></span></span><input type="range" id="hWidth" min="760" max="1000" step="4" value="920"></div>
       <div class="row">
         <span class="lbl">Highlight bars</span>
@@ -1147,7 +1202,7 @@ body,.appbar,.sec,.stagebar,.itabs,.stepnav,.rail,.btn,.seg,input,textarea,selec
         <span class="lbl">Position</span>
         <div class="seg" data-k="subPos" role="group" aria-label="Subtitle position"><button data-v="bottom">Bottom of video</button><button data-v="top">Top of video</button></div>
       </div>
-      <div class="row"><span class="lbl">Size <span class="lv"><b id="subSizeV"></b><button class="rs" type="button" data-reset="subSize">Reset</button></span></span><input type="range" id="subSize" min="30" max="72" step="1"></div>
+      <div class="row"><span class="lbl">Subtitle size <span class="lv"><b id="subSizeV"></b><button class="rs" type="button" data-reset="subSize">Reset</button></span></span><input type="range" id="subSize" min="30" max="72" step="1"></div>
       <p class="hint">Subtitles use Thmanyah Sans Medium. Lines longer than two rows get smaller automatically.</p>
     </section>
 
@@ -11284,7 +11339,7 @@ function markLocks(){
   document.querySelectorAll('.is-locked').forEach(el=>el.classList.remove('is-locked'));
   document.querySelectorAll('.plock-hide').forEach(el=>el.classList.remove('plock-hide'));
   document.querySelectorAll('.plock-ctl').forEach(el=>el.classList.remove('plock-ctl'));
-  document.querySelectorAll('.plock-empty').forEach(el=>el.classList.remove('plock-empty'));
+  document.querySelectorAll('.plock-empty').forEach(el=>el.classList.remove('plock-empty'));document.querySelectorAll('.plock-info').forEach(el=>el.classList.remove('plock-info'));
   document.querySelectorAll('.itabs [role=tab][data-plock-tab]').forEach(b=>{b.hidden=false;b.removeAttribute('data-plock-tab');});
   { const c0=document.querySelector('.itabs [role=tab][aria-selected=true]'); if(window.__ttStep&&c0) window.__ttStep(c0.dataset.tab); }
   document.querySelectorAll('.lockbar').forEach(el=>el.hidden=!on);
@@ -11301,6 +11356,8 @@ function markLocks(){
      greyed. Sub-headings and hints left with nothing under them are hidden too. */
   const usable=el=>[...el.querySelectorAll('input,select,textarea,button')].some(c=>!c.disabled&&!c.hidden&&c.type!=='hidden');
   document.querySelectorAll('.is-locked').forEach(el=>{ if(!usable(el)) el.classList.add('plock-hide'); else el.querySelectorAll('.plock-ctl').forEach(c=>c.classList.add('plock-hide')); });
+  /* Font sizes stay visible as read-only info, even when locked: you can't change them but you can see them. */
+  ['hPt','subSize'].forEach(id=>{const r=$(id), row=r&&r.closest('.row'); if(row&&row.classList.contains('plock-hide')){row.classList.remove('plock-hide'); row.classList.add('plock-info');}});
   /* Wrappers whose contents are all hidden go too (e.g. two sliders side by side). */
   [...document.querySelectorAll('section.sec div')].reverse().forEach(d=>{
     if(d.classList.contains('plock-hide')||!d.children.length||d.closest('.lockbar')) return;
@@ -12249,7 +12306,7 @@ function noteText(){if(NATIVE)return 'Exports with FFmpeg: on the NVIDIA graphic
    the Windows app and screenshots always say which build they are. */
 const STUDIO_VERSION='2.2.0';
 const CHANGELOG=[
-  ['2.2.0','29 Dec 2026',["Simpler play bar: one Play button, the seek bar in the middle and the time on the right. Hover Play (press and hold on a phone) for Mute or Unmute and back or forward 5 s, in capsules that match Play", "New timelines in the style of the iPhone Photos app: the trim bar shows a strip of frames from your clip, with bold rounded handles, the trimmed-off parts dimmed and a slim white playhead", "Pressing the seek bar makes it thicker without moving it, and the handle stays under your cursor. Hold the seek bar or the trim bar still to zoom in on the frames for finer moves, with the time in a small glass bubble", "Bright colors such as Cloud and Electric are dimmed behind the app, so text and controls stay easy to read", "Recent posts redesigned: each post is its own glass row with a color chip, the headline in clear white, and the color name and time underneath","In Fit + blurred backdrop you can drag the footage around inside the window, up to its edges, with the blur filling the space","Switches slide like the iPhone’s: a glass thumb glides to the option you pick, and you can press and slide it across the options, then let go to choose","The Text tab’s icon is the TechTricks mark, since both are a T"]],
+  ['2.2.0','29 Dec 2026',["Simpler play bar: one Play button, the seek bar in the middle and the time on the right. Hover Play (press and hold on a phone) for Mute or Unmute and back or forward 5 s, in capsules that match Play", "New timelines in the style of the iPhone Photos app: the trim bar shows a strip of frames from your clip, with bold rounded handles, the trimmed-off parts dimmed and a slim white playhead", "Pressing the seek bar makes it thicker without moving it, and the handle stays under your cursor. Hold the seek bar or the trim bar still to zoom in on the frames for finer moves, with the time in a small glass bubble", "Bright colors such as Cloud and Electric are dimmed behind the app, so text and controls stay easy to read", "Recent posts redesigned: each post is its own glass row with a color chip, the headline in clear white, and the color name and time underneath","In Fit + blurred backdrop you can drag the footage around inside the window, up to its edges, with the blur filling the space","Switches slide like the iPhone’s: a glass thumb glides to the option you pick, and you can press and slide it across the options, then let go to choose","Switches and sliders in the new iOS style: a wide white pill that swells into clear glass while you hold it, with the color showing through. Drag a switch’s knob across to flip it. Buttons give slightly when pressed","The selected tab’s icon lights up in the post’s accent color with a soft glow","On a locked profile, the headline and subtitle sizes still show (read only), so you can see them without changing them","The Text tab’s icon is the TechTricks mark, since both are a T"]],
   ['2.1.0','29 Dec 2026',["Floating layout on the computer: Settings → Layout → Floating puts the post full-window, with the controls in a glass sheet at the bottom you can drag taller or shorter, and the play bar floating above it", "Follow a subject now starts from the frame you paused on, instead of jumping to the start, and follows the subject both forward and back through the whole clip", "While it follows, a pulsing ring marks the spot you clicked and a light scans across the footage with the progress; a check mark shows when it's done", "New sliders and switches: rounded, see-through sliders with a white pill knob that turns to glass while you drag (the seek bar too), and on/off settings are now switches"]],
   ['2.0.4','29 Dec 2026',["On phones, Settings opens as a full-width, solid panel under the top bar instead of hanging off the left edge. The left/right layout switch is hidden there, since it only applies on a computer"]],
   ['2.0.3','29 Dec 2026',["On phones, the controls now float over the post as a glass sheet with its own scrolling, so touching the post never blocks scrolling. Drag the handle at the top of the sheet (or tap it) to make it taller or shorter"]],
@@ -13223,6 +13280,33 @@ new ResizeObserver(()=>requestAnimationFrame(drawTrimFilm)).observe(document.get
 
 /* Switching between Fill and Fit starts the footage centred, so a position made for one mode doesn't push it off in the other. */
 document.querySelectorAll('.seg[data-k=fit]>button').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.v!==S.fit){ view.panX=0; view.panY=0; if(view.keys) view.keys.forEach(k=>{k.panX=0;k.panY=0;}); } },true));
+
+/* Switches can be dragged like the iPhone's: the knob follows the pointer, the track changes color as it
+   crosses the middle, and letting go there sets it. A plain tap still flips it. */
+(()=>{
+  let st=null; const TRAVEL=18;
+  document.addEventListener('pointerdown',e=>{
+    const c=e.target.closest('.check input[type=checkbox]'); if(!c||c.disabled||e.button>0) return;
+    st={c,x0:e.clientX,on0:c.checked,moved:false,id:e.pointerId,kx:c.checked?TRAVEL:0};
+    c.classList.add('held'); c.style.setProperty('--kx',st.kx+'px'); try{c.setPointerCapture(e.pointerId);}catch(_){}
+  },true);
+  document.addEventListener('pointermove',e=>{
+    if(!st||e.pointerId!==st.id) return; const dx=e.clientX-st.x0;
+    if(!st.moved&&Math.abs(dx)<3) return; st.moved=true; st.c.classList.add('dragging');
+    st.kx=Math.max(0,Math.min(TRAVEL,(st.on0?TRAVEL:0)+dx)); st.c.style.setProperty('--kx',st.kx+'px');
+    st.c.classList.toggle('over-on',st.kx>TRAVEL/2); st.c.classList.toggle('over-off',st.kx<=TRAVEL/2);
+  },true);
+  const end=e=>{
+    if(!st||(e.pointerId!==undefined&&e.pointerId!==st.id)) return; const s0=st; st=null; const c=s0.c;
+    c.classList.remove('held','dragging','over-on','over-off');
+    if(!s0.moved) return;                       /* a tap: the normal click flips it */
+    const want=s0.kx>TRAVEL/2;
+    /* The click that follows a drag must not flip it again. */
+    c.addEventListener('click',ev=>ev.preventDefault(),{capture:true,once:true});
+    if(want!==c.checked){ setTimeout(()=>{ c.checked=want; c.dispatchEvent(new Event('input',{bubbles:true})); c.dispatchEvent(new Event('change',{bubbles:true})); },0); }
+  };
+  document.addEventListener('pointerup',end,true); document.addEventListener('pointercancel',end,true);
+})();
 syncUI(); drawThemeCards(); renderFontList();
 initFonts();
 requestAnimationFrame(frame);
