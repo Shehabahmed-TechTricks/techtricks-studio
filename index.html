@@ -667,6 +667,31 @@ body,.appbar,.sec,.stagebar,.itabs,.stepnav,.rail,.btn,.seg,input,textarea,selec
 :root.backdrop #themeGlow{display:none}
 :root.backdrop #ambScrim{opacity:1}
 :root.backdrop body{background:#000}
+/* ===================== Phone: the controls float over the post as a glass sheet =====================
+   The post fills the screen; the controls sit in a sheet that scrolls on its own, so touching the post never
+   fights with scrolling. Drag the handle (or tap it) to raise or lower the sheet. */
+@media (max-width:980px){
+  html,body{height:100dvh!important;overflow:hidden!important}
+  :root .appbar{position:fixed;left:0;right:0;top:0;z-index:70}
+  :root .app{display:block!important;padding:0!important}
+  :root .stagecol{position:fixed!important;left:0;right:0;top:var(--abh,56px);bottom:calc(var(--sheet-stage,46dvh) + 10px);height:auto!important;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 12px 6px!important;order:0;z-index:1;transition:bottom .28s cubic-bezier(.3,.7,.2,1)}
+  :root .stagewrap{flex:none}
+  :root .stagebar{width:min(100%,440px)}
+  :root .rail{position:fixed!important;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom,0px));height:var(--sheet-h,46dvh);z-index:30;
+    display:flex;flex-direction:column;border-radius:26px;overflow:hidden;border:1px solid var(--g-edge,rgba(255,255,255,.1));
+    background:linear-gradient(180deg,var(--g-fill2,rgba(255,255,255,.08)),var(--g-fill,rgba(255,255,255,.05))),color-mix(in srgb,var(--panel) 72%,transparent);
+    -webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 -10px 40px -10px rgba(0,0,0,.6);transition:height .28s cubic-bezier(.3,.7,.2,1)}
+  :root[data-glass=off] .rail{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root .rail.dragging,:root .rail.dragging~*{transition:none}
+  :root .ipanel{flex:1;min-height:0;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  :root .stepnav{position:static!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .sheetgrip{all:unset;display:block;flex:none;height:22px;cursor:grab;touch-action:none;position:relative}
+  .sheetgrip::before{content:"";position:absolute;left:50%;top:8px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--muted);opacity:.55}
+  :root .itabs{padding-top:0!important}
+}
+@media (min-width:981px){.sheetgrip{display:none}}
 </style>
 
 <header class="appbar">
@@ -706,7 +731,7 @@ body,.appbar,.sec,.stagebar,.itabs,.stepnav,.rail,.btn,.seg,input,textarea,selec
 </header>
 <canvas id="themeBack" aria-hidden="true"></canvas><div id="themeShine" aria-hidden="true"></div><canvas id="ambient" aria-hidden="true"></canvas><div id="ambScrim" aria-hidden="true"></div><div id="themeGlow" aria-hidden="true"></div>
 <div class="app">
-  <div class="rail">
+  <div class="rail"><button class="sheetgrip" type="button" id="sheetGrip" aria-label="Resize the controls sheet" title="Drag to resize. Tap to switch size."></button>
     <nav class="itabs" role="tablist" aria-label="Sections">
       <button role="tab" data-tab="dl" id="tab-dl" hidden><span>Download</span></button>
       <button role="tab" data-tab="footage" id="tab-footage"><span>Footage</span></button>
@@ -11955,8 +11980,9 @@ function noteText(){if(NATIVE)return 'Exports with FFmpeg: on the NVIDIA graphic
 /* ---------- Version ----------
    One number for the tool. Bump it with every change and add a line below, so the web page,
    the Windows app and screenshots always say which build they are. */
-const STUDIO_VERSION='2.0.2';
+const STUDIO_VERSION='2.0.3';
 const CHANGELOG=[
+  ['2.0.3','29 Dec 2026',["On phones, the controls now float over the post as a glass sheet with its own scrolling, so touching the post never blocks scrolling. Drag the handle at the top of the sheet (or tap it) to make it taller or shorter"]],
   ['2.0.2','29 Dec 2026',["New app icon: the TechTricks logo in white on a bright blue tile, easier to spot on the taskbar"]],
   ['2.0.1','29 Dec 2026',["The background around the preview now changes the moment you pick a new color, with no delay"]],
   ['2.0.0','29 Dec 2026',["A new look: frosted glass panels, solid menus that stay readable, a calmer layout and a new app icon (the same logo in glowing blue). Settings → Appearance can turn the Glass look off and set how solid the panels are", "The studio takes on your post: the selected color's background and glows fill the window around the preview, with a soft glow of your footage gathered around it. Background glow in Settings sets how strong it is", "The preview grows to the largest size that fits the window", "While exporting, the preview shows the TechTricks pattern catching a sweeping light, with the percentage and time left", "The top bar shows the project title and whether it's saved. Settings is the gear icon, and Reset all moved into Settings", "A loaded clip shows as a compact card with a Replace button", "Follow a subject: in Footage, press Pick subject and click the person or thing in the preview. The footage moves to keep it in the middle for the whole clip", "Arrange the studio your way: drag the tabs into any order, drag a section by its handle, and put the controls on the left or right. Reset layout restores the original", "On a TechTricks profile, locked settings are hidden instead of greyed out, and the Motion tab is hidden because everything in it is locked. A note offers Make my own profile", "Download links without https:// (youtu.be/…, www.tiktok.com/…) now work"]],
@@ -12663,7 +12689,6 @@ function frame(now){
   const col=document.querySelector('.stagecol'), wrap=document.querySelector('.stagewrap'), bar=document.querySelector('.stagebar');
   /* The preview takes the largest 9:16 that fits beside the controls, whatever the window height or width. */
   const fit=()=>{
-    if(!matchMedia('(min-width:981px)').matches){wrap.style.width='';return;}
     const cs=getComputedStyle(col), pw=col.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
     const ph=col.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(bar?bar.offsetHeight+parseFloat(cs.rowGap||cs.gap||12):0);
     const w=Math.max(160,Math.floor(Math.min(pw,ph*9/16))); wrap.style.width=w+'px';
@@ -12770,6 +12795,31 @@ function frame(now){
   setInterval(paint,400); paint();
   /* Repaint in the same frame the color changes, instead of waiting for the next check. */
   let tk=''; const watch=()=>{const k=S.theme+'|'+(S.accent||''); if(k!==tk){tk=k;paint();} requestAnimationFrame(watch);}; requestAnimationFrame(watch);
+})();
+
+
+/* ---------- Phone: controls sheet ---------- */
+(()=>{
+  const rail=document.querySelector('.rail'), grip=$('sheetGrip'), root=document.documentElement, bar=document.querySelector('.appbar');
+  const phone=()=>matchMedia('(max-width:980px)').matches;
+  const H=()=>window.innerHeight;
+  /* Sizes: low shows the tabs and Back/Next; mid is the default; high leaves the top of the post visible. */
+  const snaps=()=>{const h=H();return [Math.min(190,h*.3),Math.round(h*.46),Math.round(h*.84)];};
+  let cur=1, live=null;
+  const set=(px,stage)=>{root.style.setProperty('--sheet-h',px+'px'); root.style.setProperty('--sheet-stage',Math.min(px,snaps()[1])+'px');};
+  const snapTo=i=>{cur=Math.max(0,Math.min(2,i)); set(snaps()[cur]);};
+  const measure=()=>{root.style.setProperty('--abh',(bar?bar.offsetHeight:56)+'px'); if(phone()) snapTo(cur);};
+  addEventListener('resize',measure); measure();
+  let y0=0,h0=0,moved=false;
+  grip.addEventListener('pointerdown',e=>{if(!phone())return; grip.setPointerCapture(e.pointerId); y0=e.clientY; h0=rail.getBoundingClientRect().height; moved=false; rail.classList.add('dragging');});
+  grip.addEventListener('pointermove',e=>{if(!rail.classList.contains('dragging'))return; const dy=y0-e.clientY; if(Math.abs(dy)>4) moved=true;
+    const s=snaps(); live=Math.max(s[0]*.8,Math.min(H()*.92,h0+dy)); root.style.setProperty('--sheet-h',live+'px');});
+  const end=()=>{if(!rail.classList.contains('dragging'))return; rail.classList.remove('dragging');
+    if(!moved){snapTo(cur===2?1:cur+1);return;}
+    const s=snaps(); let best=0; s.forEach((v,i)=>{if(Math.abs(v-live)<Math.abs(s[best]-live))best=i;}); snapTo(best);};
+  grip.addEventListener('pointerup',end); grip.addEventListener('pointercancel',end);
+  /* Choosing a tab while the sheet is low lifts it so you can see the settings. */
+  document.querySelectorAll('.itabs [role=tab]').forEach(b=>b.addEventListener('click',()=>{if(phone()&&cur===0)snapTo(1);}));
 })();
 
 syncUI(); drawThemeCards(); renderFontList();
