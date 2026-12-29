@@ -880,6 +880,32 @@ body,.appbar,.sec,.stagebar,.itabs,.stepnav,.rail,.btn,.seg,input,textarea,selec
 :root .chist-d{font-family:var(--f-ui);font-size:11.5px;color:color-mix(in srgb,var(--fg) 58%,transparent);white-space:nowrap}
 :root[data-ui=light] .chist-row{background:rgba(255,255,255,.7);border-color:rgba(10,20,50,.08)!important}
 :root .chist-h .linkbtn{color:color-mix(in srgb,var(--fg) 62%,transparent)}:root .chist-h .linkbtn:hover{color:var(--fg)}
+
+/* Easter egg: the Text tab's "T" is the TechTricks mark, since both are a T. */
+#tab-text span[data-ico]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-40%20-135.5%20720%20720%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M449%20449%20L258.7%20449%20L258.7%20190.2%20L0%20190.2%20L0%200%20C247.9%200%20449%20201%20449%20449%20Z%22/%3E%3Crect%20fill%3D%22black%22%20x%3D%22449%22%20y%3D%220%22%20width%3D%22190.2%22%20height%3D%22190.2%22/%3E%3C/svg%3E")!important}
+
+/* Switches slide like the iPhone's: one glass thumb that glides to the chosen option. Press and slide across
+   the options, and the thumb follows your pointer and swells a little; let go to choose. */
+:root:not([data-glass=off]) .seg{position:relative;isolation:isolate}
+:root:not([data-glass=off]) .seg-thumb{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;border-radius:11px;
+  background:linear-gradient(180deg,var(--g-fill3),var(--g-fill2));box-shadow:var(--g-hi),0 0 0 1px var(--g-edge2),0 4px 14px -6px rgba(0,0,0,.6);
+  transition:transform .42s cubic-bezier(.3,1.35,.45,1),width .42s cubic-bezier(.3,1.35,.45,1),height .3s,opacity .2s,background .2s}
+:root:not([data-glass=off]) .seg-thumb.instant{transition:none}
+:root:not([data-glass=off]) .seg.sliding .seg-thumb{transition:transform .16s cubic-bezier(.2,.9,.3,1),width .2s,height .2s,background .2s;
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 1px rgba(255,255,255,.3),0 10px 24px -8px rgba(0,0,0,.6)}
+:root:not([data-glass=off])[data-ui=light] .seg-thumb{background:#fff}
+:root:not([data-glass=off]) .seg.has-thumb button[aria-pressed=true]{background:transparent!important;box-shadow:none!important}
+:root:not([data-glass=off]) .seg.has-thumb button{position:relative;z-index:1}
+:root:not([data-glass=off]) .seg.sliding button{color:var(--muted)}
+:root:not([data-glass=off]) .seg.sliding button.under{color:var(--fg)}
+:root[data-glass=off] .seg-thumb{display:none}
+.seg{-webkit-user-select:none;user-select:none}.seg.sliding{cursor:grabbing;touch-action:none}
+@media (prefers-reduced-motion:reduce){.seg-thumb{transition:none!important}}
+
+/* Settings and dialogs always sit on a solid base, whatever the Panels slider or the post colors do to the panel color. */
+:root .setpop,:root .pdlg{background:linear-gradient(color-mix(in srgb,var(--panel) 92%,transparent),color-mix(in srgb,var(--panel) 92%,transparent)),#0C1120!important}
+:root[data-ui=light] .setpop,:root[data-ui=light] .pdlg{background:linear-gradient(color-mix(in srgb,var(--panel) 92%,transparent),color-mix(in srgb,var(--panel) 92%,transparent)),#F5F7FB!important}
+:root[data-ui=amoled] .setpop,:root[data-ui=amoled] .pdlg{background:linear-gradient(color-mix(in srgb,var(--panel) 92%,transparent),color-mix(in srgb,var(--panel) 92%,transparent)),#000!important}
 </style>
 
 <header class="appbar">
@@ -10261,7 +10287,7 @@ function drawWindowInner(c,th,L,o){
       c.drawImage(srcImg(),bg.dx,bg.dy,bg.dw,bg.dh); c.filter='none';
       if(c.filter!=='none'){c.fillStyle='rgba(0,0,0,.5)';c.fillRect(I.x,I.y,I.w,I.h);}
       const s=Math.min(I.w/mw,I.h/mh)*fr.zoom, dw=mw*s, dh=mh*s;
-      c.drawImage(srcImg(),I.x+(I.w-dw)/2-fr.panX*Math.max(0,(dw-I.w)/2),I.y+(I.h-dh)/2-fr.panY*Math.max(0,(dh-I.h)/2),dw,dh);
+      c.drawImage(srcImg(),I.x+(I.w-dw)/2-fr.panX*Math.abs(dw-I.w)/2,I.y+(I.h-dh)/2-fr.panY*Math.abs(dh-I.h)/2,dw,dh);
     }else{const r=coverRect(I,mw,mh,fr.zoom,fr.panX,fr.panY);c.drawImage(srcImg(),r.dx,r.dy,r.dw,r.dh);}
   }else{
     c.fillStyle=o.preview?th.placeholder:'#000'; c.fillRect(I.x,I.y,I.w,I.h);
@@ -10899,7 +10925,7 @@ cv.addEventListener('pointerup',endFoot,true);cv.addEventListener('pointercancel
 function footPosUI(){const m=+S.footDX||0; $('footPosV').textContent=m?`Moved ${m>0?'right':'left'} ${Math.abs(m)} px`:'Default';}
 cv.addEventListener('pointerdown',e=>{if(!media)return;const p=toCanvas(e);const I=layout().inner;if(p.x<I.x||p.x>I.x+I.w||p.y<I.y||p.y>I.y+I.h)return;kfBegin();drag={x:p.x,y:p.y};cv.setPointerCapture(e.pointerId);cv.classList.add('dragging');});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const p=toCanvas(e);const I=layout().inner;const [mw,mh]=mediaSize();
-  let mx,my; if(S.fit==='fit'){const s=Math.min(I.w/mw,I.h/mh)*view.zoom;mx=Math.max(0,(mw*s-I.w)/2);my=Math.max(0,(mh*s-I.h)/2);}else{const r=coverRect(I,mw,mh,view.zoom,0,0);mx=r.mx;my=r.my;}
+  let mx,my; if(S.fit==='fit'){const s=Math.min(I.w/mw,I.h/mh)*view.zoom;mx=Math.abs(mw*s-I.w)/2;my=Math.abs(mh*s-I.h)/2;}else{const r=coverRect(I,mw,mh,view.zoom,0,0);mx=r.mx;my=r.my;}
   if(mx>0)view.panX=clamp(view.panX-(p.x-drag.x)/mx,-1,1); if(my>0)view.panY=clamp(view.panY-(p.y-drag.y)/my,-1,1); drag={x:p.x,y:p.y};kfCommit();});
 const endDrag=()=>{drag=null;cv.classList.remove('dragging');};
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
@@ -11064,7 +11090,7 @@ cv.parentElement.addEventListener('pointerdown',e=>{
   if(p.x<I.x||p.x>I.x+I.w||p.y<I.y||p.y>I.y+I.h){toast('Click inside the video window.');return;}
   const saved=view.track; view.track=null;
   const tPick=vid.currentTime, fr=frameAt(tPick), [mw,mh]=mediaSize(); let dx,dy,dw,dh;
-  if(S.fit==='fit'){const sc=Math.min(I.w/mw,I.h/mh)*fr.zoom;dw=mw*sc;dh=mh*sc;dx=I.x+(I.w-dw)/2-fr.panX*Math.max(0,(dw-I.w)/2);dy=I.y+(I.h-dh)/2-fr.panY*Math.max(0,(dh-I.h)/2);}
+  if(S.fit==='fit'){const sc=Math.min(I.w/mw,I.h/mh)*fr.zoom;dw=mw*sc;dh=mh*sc;dx=I.x+(I.w-dw)/2-fr.panX*Math.abs(dw-I.w)/2;dy=I.y+(I.h-dh)/2-fr.panY*Math.abs(dh-I.h)/2;}
   else{const r=coverRect(I,mw,mh,fr.zoom,fr.panX,fr.panY);dx=r.dx;dy=r.dy;dw=r.dw;dh=r.dh;}
   const nx=clamp((p.x-dx)/dw,0,1), ny=clamp((p.y-dy)/dh,0,1);
   trackPick=false; cv.classList.remove('picking');
@@ -12223,7 +12249,7 @@ function noteText(){if(NATIVE)return 'Exports with FFmpeg: on the NVIDIA graphic
    the Windows app and screenshots always say which build they are. */
 const STUDIO_VERSION='2.2.0';
 const CHANGELOG=[
-  ['2.2.0','29 Dec 2026',["Simpler play bar: one Play button, the seek bar in the middle and the time on the right. Hover Play (press and hold on a phone) for Mute or Unmute and back or forward 5 s, in capsules that match Play", "New timelines in the style of the iPhone Photos app: the trim bar shows a strip of frames from your clip, with bold rounded handles, the trimmed-off parts dimmed and a slim white playhead", "Pressing the seek bar makes it thicker without moving it, and the handle stays under your cursor. Hold the seek bar or the trim bar still to zoom in on the frames for finer moves, with the time in a small glass bubble", "Bright colors such as Cloud and Electric are dimmed behind the app, so text and controls stay easy to read", "Recent posts redesigned: each post is its own glass row with a color chip, the headline in clear white, and the color name and time underneath"]],
+  ['2.2.0','29 Dec 2026',["Simpler play bar: one Play button, the seek bar in the middle and the time on the right. Hover Play (press and hold on a phone) for Mute or Unmute and back or forward 5 s, in capsules that match Play", "New timelines in the style of the iPhone Photos app: the trim bar shows a strip of frames from your clip, with bold rounded handles, the trimmed-off parts dimmed and a slim white playhead", "Pressing the seek bar makes it thicker without moving it, and the handle stays under your cursor. Hold the seek bar or the trim bar still to zoom in on the frames for finer moves, with the time in a small glass bubble", "Bright colors such as Cloud and Electric are dimmed behind the app, so text and controls stay easy to read", "Recent posts redesigned: each post is its own glass row with a color chip, the headline in clear white, and the color name and time underneath","In Fit + blurred backdrop you can drag the footage around inside the window, up to its edges, with the blur filling the space","Switches slide like the iPhone’s: a glass thumb glides to the option you pick, and you can press and slide it across the options, then let go to choose","The Text tab’s icon is the TechTricks mark, since both are a T"]],
   ['2.1.0','29 Dec 2026',["Floating layout on the computer: Settings → Layout → Floating puts the post full-window, with the controls in a glass sheet at the bottom you can drag taller or shorter, and the play bar floating above it", "Follow a subject now starts from the frame you paused on, instead of jumping to the start, and follows the subject both forward and back through the whole clip", "While it follows, a pulsing ring marks the spot you clicked and a light scans across the footage with the progress; a check mark shows when it's done", "New sliders and switches: rounded, see-through sliders with a white pill knob that turns to glass while you drag (the seek bar too), and on/off settings are now switches"]],
   ['2.0.4','29 Dec 2026',["On phones, Settings opens as a full-width, solid panel under the top bar instead of hanging off the left edge. The left/right layout switch is hidden there, since it only applies on a computer"]],
   ['2.0.3','29 Dec 2026',["On phones, the controls now float over the post as a glass sheet with its own scrolling, so touching the post never blocks scrolling. Drag the handle at the top of the sheet (or tap it) to make it taller or shorter"]],
@@ -13148,6 +13174,55 @@ window.__ttFilmN=()=>FILM.frames.length;
 addEventListener('resize',()=>requestAnimationFrame(drawTrimFilm));
 new ResizeObserver(()=>requestAnimationFrame(drawTrimFilm)).observe(document.getElementById('trimBar'));
 
+
+/* ---------- Sliding switches ---------- */
+(()=>{
+  const opts=seg=>[...seg.querySelectorAll(':scope>button')].filter(b=>!b.disabled&&b.offsetParent!==null);
+  const place=(seg,b,instant,scale)=>{const t=seg._thumb; if(!t) return;
+    if(!b){t.style.opacity=0;return;} t.style.opacity=1; if(instant){t.classList.add('instant');}
+    t.style.width=b.offsetWidth+'px'; t.style.height=b.offsetHeight+'px';
+    t.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`+(scale?` scale(${scale})`:'');
+    if(instant){void t.offsetWidth; t.classList.remove('instant');}};
+  const sync=(seg,instant)=>{ if(seg.classList.contains('sliding')) return; const b=seg.querySelector(':scope>button[aria-pressed=true]');
+    place(seg,b&&b.offsetParent!==null?b:null,instant||!seg._shown); if(seg.offsetWidth) seg._shown=true; };
+  const setup=seg=>{
+    if(seg._thumb) return; const t=document.createElement('span'); t.className='seg-thumb'; t.setAttribute('aria-hidden','true');
+    seg.prepend(t); seg._thumb=t; seg.classList.add('has-thumb');
+    new MutationObserver(()=>sync(seg)).observe(seg,{subtree:true,attributes:true,attributeFilter:['aria-pressed','disabled','hidden','class']});
+    new ResizeObserver(()=>sync(seg,true)).observe(seg);
+    let st=null;
+    const pick=(x,y)=>{const os=opts(seg); let best=null,bd=1e9;
+      for(const b of os){const r=b.getBoundingClientRect(); const dx=x<r.left?r.left-x:x>r.right?x-r.right:0, dy=y<r.top?r.top-y:y>r.bottom?y-r.bottom:0, d=dx+dy*3; if(d<bd){bd=d;best=b;}}
+      return best;};
+    seg.addEventListener('pointerdown',e=>{ if(e.button>0) return; const b=e.target.closest('button'); if(!b||b.parentElement!==seg||b.disabled) return;
+      st={x:e.clientX,y:e.clientY,id:e.pointerId,on:false,under:b,from:seg.querySelector(':scope>button[aria-pressed=true]')}; });
+    seg.addEventListener('pointermove',e=>{ if(!st||e.pointerId!==st.id) return;
+      if(!st.on){ if(Math.abs(e.clientX-st.x)<5&&Math.abs(e.clientY-st.y)<5) return;
+        st.on=true; seg.setPointerCapture(e.pointerId); seg.classList.add('sliding'); }
+      e.preventDefault();
+      const b=pick(e.clientX,e.clientY); if(!b) return;
+      seg.querySelectorAll(':scope>button.under').forEach(x=>x!==b&&x.classList.remove('under')); b.classList.add('under');
+      /* The thumb follows the pointer between options, then settles on the nearest one when you let go. */
+      const sr=seg.getBoundingClientRect(), w=b.offsetWidth, h=b.offsetHeight;
+      const x=Math.max(0,Math.min(seg.clientWidth-w,e.clientX-sr.left-seg.clientLeft-w/2));
+      const t=seg._thumb; t.style.width=w+'px'; t.style.height=h+'px'; t.style.transform=`translate(${x}px,${b.offsetTop}px) scale(1.08)`;
+      st.under=b; });
+    const end=e=>{ if(!st||(e&&e.pointerId!==st.id)) return; const s0=st; st=null;
+      if(!s0.on) return;
+      seg.classList.remove('sliding'); seg.querySelectorAll(':scope>button.under').forEach(x=>x.classList.remove('under'));
+      if(e&&e.type==='pointerup'&&s0.under&&s0.under!==s0.from) s0.under.click(); else sync(seg);
+      /* Swallow the click that follows a slide, so it doesn't land on the switch itself. */
+      const eat=ev=>{ev.stopPropagation();ev.preventDefault();}; seg.addEventListener('click',eat,{capture:true,once:true}); setTimeout(()=>seg.removeEventListener('click',eat,{capture:true}),50); };
+    seg.addEventListener('pointerup',end); seg.addEventListener('pointercancel',end); seg.addEventListener('lostpointercapture',e=>setTimeout(()=>end({type:'cancel',pointerId:e.pointerId}),0));
+    sync(seg,true);
+  };
+  const scan=()=>document.querySelectorAll('.seg').forEach(setup);
+  scan(); new MutationObserver(()=>scan()).observe(document.body,{childList:true,subtree:true});
+})();
+
+
+/* Switching between Fill and Fit starts the footage centred, so a position made for one mode doesn't push it off in the other. */
+document.querySelectorAll('.seg[data-k=fit]>button').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.v!==S.fit){ view.panX=0; view.panY=0; if(view.keys) view.keys.forEach(k=>{k.panX=0;k.panY=0;}); } },true));
 syncUI(); drawThemeCards(); renderFontList();
 initFonts();
 requestAnimationFrame(frame);
