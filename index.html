@@ -13153,3 +13153,8 @@ initFonts();
 requestAnimationFrame(frame);
 })();
 </script>
+
+<script>
+/* Installable app: cache everything so it opens offline; new versions load on the next launch. */
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+</script>
